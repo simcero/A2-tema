@@ -1,11 +1,14 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 
 public class PrgState {
     private IStack<IStmt> exeStack;
@@ -14,9 +17,13 @@ public class PrgState {
     private IDictionary<StringValue, BufferedReader> fileTable;
     private IHeap heap;
     private final IStmt originalProgram;
+    private final int id;
+    private static int nextId = 1;
+
 
     public PrgState(IStack<IStmt> exeStack, IDictionary<String, IValue> symTable,
                     IList<IValue> out,IDictionary<StringValue,BufferedReader> fileTable,IHeap heap,IStmt program) {
+        this.id = newId();
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
@@ -73,6 +80,7 @@ public class PrgState {
 
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Id: ").append(id).append('\n');
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
@@ -87,10 +95,30 @@ public class PrgState {
         return sb.toString();
     }
 
+    private static synchronized int newId(){
+        return nextId++;
+    }
+
+    public int getId(){
+        return id;
+    }
+
+    public boolean isNotCompleted(){
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty())
+            throw new StatementException("program state stack is empty");
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
+    }
+
 
     @Override
     public String toString() {
-        return "PrgState{\n" +
+        return "Id: " + id + "\n" +
+                "PrgState{\n" +
                 "exeStack=" + exeStack + ",\n" +
                 "symTable=" + symTable + ",\n" +
                 "out=" + out + ",\n" +

@@ -211,5 +211,16 @@ public class Examples {
                                                     new VarExp("v"), new ValueExp(new IntValue(1)))))),
                                     new PrintStmt(new VarExp("v")))));
 
+    // exlab: int(a); new(a,2); print(a)
+
+    public static final IStmt ex11 =
+            new CompStmt(
+                    new VarDeclStmt("a",new IntType()),
+                    new CompStmt(
+                            new NewStmt("a",new ValueExp(new IntValue(2))),
+                            new PrintStmt(new VarExp("a"))
+                    )
+            );
+
 
 }

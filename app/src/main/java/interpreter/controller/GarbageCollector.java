@@ -25,7 +25,6 @@ public final class GarbageCollector {
                 .filter(e -> symTableAddr.contains(e.getKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
-    /** All heap addresses reachable transitively starting from the given root addresses. */
     public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
         Set<Integer> reachable = new HashSet<>(roots);
         boolean changed;
@@ -44,7 +43,6 @@ public final class GarbageCollector {
         } while (changed);
         return reachable;
     }
-    /** SAFE: keeps all heap entries reachable directly from SymTable or transitively through heap RefValues. */
     public static Map<Integer, IValue> safeGarbageCollector(Set<Integer> symTableAddr,
                                                             Map<Integer, IValue> heap) {
         Set<Integer> liveAddresses = reachableAddresses(symTableAddr, heap);
