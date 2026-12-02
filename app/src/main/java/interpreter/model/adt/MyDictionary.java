@@ -4,11 +4,20 @@ import interpreter.exceptions.ADTException;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.MyException;
 
+import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Map;
 
 public class MyDictionary<K, V> implements IDictionary<K, V> {
-    private final Map<K, V> dictionary = new HashMap<>();
+    private final Map<K, V> dictionary;
+
+    public MyDictionary(){
+        this.dictionary = new HashMap<>();
+    }
+
+    public MyDictionary(Map<K,V> dictionary){
+        this.dictionary = dictionary;
+    }
 
     @Override
     public boolean isDefined(K key) {
@@ -48,6 +57,10 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     @Override
     public Map<K, V> toMap() {
         return new HashMap<>(dictionary);
+    }
+
+    public IDictionary<K,V> copy() {
+        return new MyDictionary<>(new HashMap<>(dictionary));
     }
 
     @Override

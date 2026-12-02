@@ -5,15 +5,17 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.type.IType;
 import interpreter.model.PrgState;
 
+import java.util.Optional;
+
 public record VarDeclStmt(String name, IType type) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
         if (symTable.isDefined(name)) {
             throw new StatementException("Variable " + name + " already exists in the symbol table.");
         }
         symTable.put(name, type.defaultValue());
-        return state;
+        return Optional.empty();
     }
 
     @Override
